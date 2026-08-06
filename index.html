@@ -62,20 +62,20 @@ textarea{font-family:monospace;font-size:11px;color:var(--cream);background:rgba
   background-image:repeating-linear-gradient(45deg,rgba(201,162,39,.5) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(201,162,39,.5) 0 1px,transparent 1px 9px)}
 .cardback .tag{position:relative;font-family:var(--slab);color:var(--gold);font-size:15px;background:#7E2A22;padding:6px 10px;border-radius:8px;border:1px solid rgba(201,162,39,.6)}
 .cardfront{background:var(--cream)}
-.corner{position:absolute;text-align:center;font-family:var(--slab);font-size:26px;line-height:1}
-.corner .s{font-family:var(--body);font-size:22px}
+.corner{position:absolute;text-align:center;font-family:var(--slab);font-size:28px;line-height:1}
+.corner .s{font-family:var(--body);font-size:25px}
 .corner.tl{top:8px;left:12px}
 .corner.br{bottom:8px;right:12px;transform:rotate(180deg)}
 .bigsuit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px}
-.pipfield{position:absolute;top:52px;bottom:52px;left:60px;right:60px}
-.pip{position:absolute;font-size:30px;line-height:1;transform:translate(-50%,-50%)}
+.pipfield{position:absolute;top:58px;bottom:58px;left:66px;right:66px}
+.pip{position:absolute;font-size:56px;line-height:1;transform:translate(-50%,-50%)}
 .pip.inv{transform:translate(-50%,-50%) rotate(180deg)}
 .bigrank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;
   font-family:var(--slab);line-height:1}
 .bigrank .r{font-size:84px}
 .bigrank .u{font-family:var(--body);font-size:56px}
 .jokerword{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:var(--slab);font-size:20px;letter-spacing:4px}
-.courtwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:38px 48px}
+.courtwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:34px 46px}
 .courtwrap svg{width:100%;height:100%}
 .confirm{background:rgba(0,0,0,.3);border:1px solid rgba(246,241,227,.2);border-radius:12px;padding:12px;width:100%}
 .confirm .row{display:flex;gap:8px;margin-top:8px}
@@ -99,12 +99,12 @@ textarea{font-family:monospace;font-size:11px;color:var(--cream);background:rgba
   .workinfo .callout{text-align:left;margin:0 0 18px;min-height:0}
   .workinfo #endzone{text-align:left !important}
   .flip3d{width:280px;height:407px}
-  .corner{font-size:32px}
-  .corner .s{font-size:27px}
+  .corner{font-size:36px}
+  .corner .s{font-size:31px}
   .bigsuit{font-size:140px}
   .jokerword{font-size:26px;bottom:34px}
-  .pipfield{top:66px;bottom:66px;left:76px;right:76px}
-  .pip{font-size:38px}
+  .pipfield{top:74px;bottom:74px;left:84px;right:84px}
+  .pip{font-size:70px}
   .bigrank .r{font-size:112px}
   .bigrank .u{font-size:72px}
 }
@@ -819,7 +819,7 @@ function courtSVG(v, suit){
   const S = "#EFD9B4";
   const frame = '<rect x="3" y="3" width="94" height="134" rx="6" fill="none" stroke="'+P+'" stroke-width="2"/>'
     + '<rect x="7" y="7" width="86" height="126" rx="3" fill="none" stroke="'+G+'" stroke-width="1" opacity=".7"/>';
-  const chest = '<text x="50" y="112" font-size="15" fill="'+G+'" text-anchor="middle" font-family="sans-serif">'+suit+'</text>';
+  const chest = '<text x="50" y="115" font-size="23" fill="'+G+'" text-anchor="middle" font-family="sans-serif">'+suit+'</text>';
   let fig = '';
   if(v===13){ // King
     fig = '<path d="M32 40 L32 26 L41 33 L50 20 L59 33 L68 26 L68 40 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.5"/>'
@@ -828,8 +828,8 @@ function courtSVG(v, suit){
       + '<circle cx="50" cy="57" r="13" fill="'+S+'" stroke="'+P+'" stroke-width="1.5"/>'
       + '<circle cx="45" cy="55" r="1.5" fill="'+P+'"/><circle cx="55" cy="55" r="1.5" fill="'+P+'"/>'
       + '<path d="M38 61 Q50 68 62 61 Q64 79 50 84 Q36 79 38 61 Z" fill="'+P+'"/>'
-      + '<path d="M23 118 Q25 94 38 88 L50 94 L62 88 Q75 94 77 118 Z" fill="'+P+'"/>'
-      + '<path d="M38 88 L50 94 L62 88" fill="none" stroke="'+G+'" stroke-width="2.4"/>' + chest;
+      + '<path d="M22 126 Q24 92 38 82 L50 88 L62 82 Q76 92 78 126 Z" fill="'+P+'"/>'
+      + '<path d="M38 82 L50 88 L62 82" fill="none" stroke="'+G+'" stroke-width="2.4"/>' + chest;
   } else if(v===12){ // Queen
     fig = '<circle cx="50" cy="58" r="16" fill="'+P+'"/>'
       + '<circle cx="50" cy="59" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.2"/>'
@@ -838,18 +838,20 @@ function courtSVG(v, suit){
       + '<circle cx="45" cy="57" r="1.4" fill="'+P+'"/><circle cx="55" cy="57" r="1.4" fill="'+P+'"/>'
       + '<path d="M46 65 Q50 68 54 65" fill="none" stroke="'+P+'" stroke-width="1.3" stroke-linecap="round"/>'
       + '<circle cx="36" cy="62" r="1.8" fill="'+G+'"/><circle cx="64" cy="62" r="1.8" fill="'+G+'"/>'
-      + '<path d="M24 118 Q27 94 40 89 L50 95 L60 89 Q73 94 76 118 Z" fill="'+P+'"/>'
-      + '<path d="M42 92 Q50 99 58 92" fill="none" stroke="'+G+'" stroke-width="2"/>' + chest;
+      + '<path d="M23 126 Q26 88 40 74 L50 80 L60 74 Q74 88 77 126 Z" fill="'+P+'"/>'
+      + '<path d="M42 77 Q50 84 58 77" fill="none" stroke="'+G+'" stroke-width="2"/>' + chest;
   } else { // Jack
     fig = '<path d="M34 42 Q34 26 52 25 Q68 26 66 38 L61 43 Q50 36 38 45 Z" fill="'+P+'"/>'
       + '<path d="M63 30 Q74 17 79 21 Q74 30 65 35 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.2"/>'
       + '<circle cx="50" cy="57" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.5"/>'
       + '<circle cx="45.5" cy="55" r="1.4" fill="'+P+'"/><circle cx="55" cy="55" r="1.4" fill="'+P+'"/>'
       + '<path d="M46 63 Q50 66 54 63" fill="none" stroke="'+P+'" stroke-width="1.3" stroke-linecap="round"/>'
-      + '<path d="M25 118 Q27 95 40 89 L50 94 L60 89 Q73 95 75 118 Z" fill="'+P+'"/>'
-      + '<path d="M40 89 L68 118 L59 118 L36 93 Z" fill="'+G+'" opacity=".95"/>' + chest;
+      + '<path d="M24 126 Q26 88 40 70 L50 76 L60 70 Q74 88 76 126 Z" fill="'+P+'"/>'
+      + '<path d="M40 70 L73 126 L64 126 L36 75 Z" fill="'+G+'" opacity=".95"/>' + chest;
   }
-  return '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">'+frame+fig+'</svg>';
+  // the figure is drawn small in the viewBox, so scale it up to fill the frame
+  return '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">'+frame
+    + '<g transform="translate(50 72) scale(1.05) translate(-50 -72)">'+fig+'</g></svg>';
 }
 // Traditional pip positions, in percent of the pip field: [x, y].
 // A pip below the middle is rotated 180 degrees, the way a real card is printed.
