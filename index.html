@@ -305,7 +305,7 @@ function load(){
         if(active && !Array.isArray(active.drawnCards)) active.drawnCards = active.current ? [active.current] : [];
       }
       current = active && active.current ? active.current : null;
-      rot = current ? 180 : 0;
+      rot = current ? -180 : 0;
     }
   }catch(e){ console.error("Could not load saved data", e); }
 }
@@ -442,8 +442,8 @@ function draw(){
   const next = active.deck[0];
   active = Object.assign({}, active, {deck:active.deck.slice(1), drawn:active.drawn+1,
     drawnCards:(active.drawnCards||[]).concat([next]), current:next});
-  rot += 180;
-  const showB = ((rot/180)%2)===1; // odd half-turns show faceB, even show faceA
+  rot -= 180; // negative turns lead with the right edge: forward, the way a page turns
+  const showB = showingB();
   // paint before the flip starts: the incoming side is still turned away, so the
   // new card is never seen early and the old one never lingers into view
   current = next;
@@ -465,8 +465,8 @@ function undoDraw(){
   const prev = active.drawnCards[active.drawnCards.length-2] || null; // card that was showing before it
   active = Object.assign({}, active, {deck:[back].concat(active.deck), drawn:Math.max(0,active.drawn-1),
     drawnCards:active.drawnCards.slice(0,-1), current:prev});
-  rot -= 180;
-  const showB = ((rot/180)%2)===1;
+  rot += 180; // back the way it came
+  const showB = showingB();
   current = prev;
   paintFace(showB);
   const flip = document.getElementById("flip");
@@ -984,6 +984,8 @@ function updateCounters(){
   if(bz) bz.innerHTML = bottomZoneHTML();
   renderEndZone();
 }
+// odd half-turns show faceB, even show faceA — rot counts down, so compare on the magnitude
+function showingB(){ return (Math.abs(rot)/180)%2===1; }
 function paintFace(showB){
   const el = document.getElementById(showB ? "faceB" : "faceA");
   if(!el) return;
