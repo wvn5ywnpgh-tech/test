@@ -71,11 +71,12 @@ textarea{font-family:monospace;font-size:11px;color:var(--cream);background:rgba
 .pipfield{position:absolute;top:58px;bottom:58px;left:66px;right:66px}
 .pip{position:absolute;font-size:56px;line-height:1;transform:translate(-50%,-50%)}
 .pip.inv{transform:translate(-50%,-50%) rotate(180deg)}
-.bigrank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;
-  font-family:var(--slab);line-height:1;
-  transform:translate(-5px,2.5px)} /* flex centres the glyph boxes; this centres the ink inside them */
+.bigrank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--slab);line-height:1}
+.bigrank .pair{white-space:nowrap} /* inline, so both glyphs sit on one baseline */
+.bigrank .base{display:inline-block;width:0;height:0} /* zero-height probe: its top is the baseline */
 .bigrank .r{font-size:80px}
-.bigrank .u{font-family:var(--body);font-size:85px}
+.bigrank .u{font-family:var(--body);font-size:85px;line-height:0;margin-right:8px;position:relative}
 .jokerword{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:var(--slab);font-size:20px;letter-spacing:4px}
 .courtwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:34px 46px}
 .courtwrap svg{width:100%;height:100%}
@@ -107,7 +108,6 @@ textarea{font-family:monospace;font-size:11px;color:var(--cream);background:rgba
   .jokerword{font-size:26px;bottom:34px}
   .pipfield{top:74px;bottom:74px;left:84px;right:84px}
   .pip{font-size:70px}
-  .bigrank{transform:translate(-7px,3.5px)}
   .bigrank .r{font-size:104px}
   .bigrank .u{font-size:111px}
 }
@@ -893,8 +893,9 @@ function cardFaceHTML(){
   const col = suitColor(current.s,false);
   let center;
   if(store.settings.cardStyle==="big"){
-    center = '<div class="bigrank" style="color:'+col+'"><span class="u">'+current.s+'</span>'
-      + '<span class="r">'+rankLabel(current.v)+'</span></div>';
+    center = '<div class="bigrank" style="color:'+col+'"><span class="pair">'
+      + '<span class="u">'+current.s+'</span><span class="r">'+rankLabel(current.v)+'</span>'
+      + '<span class="base"></span></span></div>';
   } else if(current.v>=11 && current.v<=13){
     center = '<div class="courtwrap">'+courtSVG(current.v, current.s)+'</div>';
   } else if(current.v===14){
@@ -971,6 +972,7 @@ function render(){
     catch(e2){ root.innerHTML = '<div style="padding:40px;text-align:center">Something went wrong loading saved data.<br><br><button onclick="resetAll()" style="text-decoration:underline;color:#C9A227">Reset all data</button></div>'; }
   }
   if(screen==="workout" && active) acquireWake(); else releaseWake();
+  if(screen==="workout") centreBigRank(document.getElementById("faceB"));
 }
 function updateCounters(){
   const cl=document.getElementById("cardsleft"), pr=document.getElementById("progress"), bz=document.getElementById("bottomzone");
@@ -994,6 +996,38 @@ function paintFace(showB){
   }
   el.className = "cardface cardfront"; // converts the card back into a face on its first use
   el.innerHTML = cardFaceHTML();
+  centreBigRank(el);
+}
+// The rank is set in the app's own font, but no text font carries the suit symbols, so those
+// come from whatever the device falls back to — Noto on Android, Apple Symbols on iOS, another
+// on a desktop. Their side bearings and their height above the baseline all differ, so no fixed
+// offset can centre the pair everywhere. Measure the two glyphs as drawn and shift the pair
+// until its ink, rather than its glyph boxes, sits in the middle of the card.
+function centreBigRank(face){
+  const box = face && face.querySelector(".bigrank");
+  if(!box) return;
+  const u = box.querySelector(".u"), r = box.querySelector(".r"), base = box.querySelector(".base");
+  if(!u || !r || !base) return;
+  try{
+    const ctx = centreBigRank.ctx || (centreBigRank.ctx = document.createElement("canvas").getContext("2d"));
+    const ink = el => {
+      const s = getComputedStyle(el);
+      ctx.font = s.fontSize + " " + s.fontFamily;
+      const m = ctx.measureText(el.textContent);
+      return {left:m.actualBoundingBoxLeft||0, right:m.actualBoundingBoxRight||0,
+              asc:m.actualBoundingBoxAscent||0, desc:m.actualBoundingBoxDescent||0, adv:m.width};
+    };
+    const iu = ink(u), ir = ink(r);
+    // ink sits at [-left, +right] around each glyph's origin; the boxes are what flex centred
+    const dx = (ir.adv + iu.left - ir.right) / 2;
+    // sit the suit's ink on the baseline, wherever its font happens to draw it
+    u.style.top = (-iu.desc).toFixed(1) + "px";
+    // centre the band above the baseline; the queen's tail is left to hang, as a tail should
+    const band = Math.max(iu.asc + iu.desc, ir.asc);
+    // offsetTop is layout, not paint, so the card's own 3D turn does not disturb it
+    const dy = box.offsetHeight / 2 - (base.offsetTop - band / 2);
+    box.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+  }catch(e){ /* no text metrics: the pair stays centred on its boxes */ }
 }
 function updateCallout(){ const el=document.getElementById("callout"); if(el) el.innerHTML = calloutHTML(); }
 function renderEndZone(){ const el=document.getElementById("endzone"); if(el) el.innerHTML = endZoneHTML(); }
@@ -1013,6 +1047,13 @@ if("serviceWorker" in navigator){
 
 load();
 render();
+// the web font arrives after the first paint, and it changes the metrics we centred on
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{
+    centreBigRank(document.getElementById("faceA"));
+    centreBigRank(document.getElementById("faceB"));
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
