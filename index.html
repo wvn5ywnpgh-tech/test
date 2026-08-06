@@ -175,7 +175,7 @@ en: {
   reset:"Reset all statistics",
   resetConfirm:"Delete all history, times and cycle progress? This can\u2019t be undone.",
   deleteAll:"Delete everything",
-  cardsLeft:"Cards left", tapToDraw:"TAP TO DRAW", nextCard:"NEXT CARD",
+  cardsLeft:"Cards left", tapToDraw:"TAP TO DRAW",
   repsWord:"reps", repsLeftPerSuit:"Reps left per suit",
   undoCard:"Undo last card",
   readyLine:"Tap the deck when you\u2019re ready. The clock is running.",
@@ -222,7 +222,7 @@ sv: {
   reset:"Nollst\u00e4ll all statistik",
   resetConfirm:"Radera all historik, tider och cykelposition? Detta kan inte \u00e5ngras.",
   deleteAll:"Radera allt",
-  cardsLeft:"Kort kvar", tapToDraw:"TRYCK H\u00c4R", nextCard:"N\u00c4STA KORT",
+  cardsLeft:"Kort kvar", tapToDraw:"TRYCK H\u00c4R",
   repsWord:"reps", repsLeftPerSuit:"Reps kvar per f\u00e4rg",
   undoCard:"\u00c5ngra senaste kortet",
   readyLine:"Tryck p\u00e5 leken n\u00e4r du \u00e4r redo. Klockan g\u00e5r.",
@@ -810,7 +810,7 @@ function workoutHTML(){
     + '<div class="workgrid">'
     + '<button class="noselect" onclick="draw()" aria-label="Draw next card" style="perspective:1200px;padding:0">'
     + '<div class="flip3d" id="flip" style="transform:rotateY('+rot+'deg)">'
-    + '<div class="cardface cardback" id="faceA"><div class="lattice"></div><div class="tag">'+(active.drawn===0?t("tapToDraw"):t("nextCard"))+'</div></div>'
+    + '<div class="cardface cardback" id="faceA"><div class="lattice"></div><div class="tag">'+t("tapToDraw")+'</div></div>'
     + '<div class="cardface cardfront" id="faceB" style="transform:rotateY(180deg)">'+cardFaceHTML()+'</div>'
     + '</div></button>'
     + '<div class="workinfo">'
@@ -841,17 +841,18 @@ function courtSVG(v, suit){
   } else if(v===12){ // Queen
     fig = '<circle cx="50" cy="58" r="16" fill="'+P+'"/>'
       + '<circle cx="50" cy="59" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.2"/>'
-      + '<path d="M36 38 L42 29 L50 35 L58 29 L64 38 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.4"/>'
-      + '<circle cx="42" cy="27" r="1.8" fill="'+P+'"/><circle cx="58" cy="27" r="1.8" fill="'+P+'"/><circle cx="50" cy="33" r="1.6" fill="'+P+'"/>'
+      + '<path d="M39 45 L44 36 L50 42 L56 36 L61 45 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.4"/>'
+      + '<circle cx="44" cy="34" r="1.8" fill="'+P+'"/><circle cx="56" cy="34" r="1.8" fill="'+P+'"/><circle cx="50" cy="40" r="1.6" fill="'+P+'"/>'
       + '<circle cx="45" cy="57" r="1.4" fill="'+P+'"/><circle cx="55" cy="57" r="1.4" fill="'+P+'"/>'
       + '<path d="M46 65 Q50 68 54 65" fill="none" stroke="'+P+'" stroke-width="1.3" stroke-linecap="round"/>'
       + '<circle cx="36" cy="62" r="1.8" fill="'+G+'"/><circle cx="64" cy="62" r="1.8" fill="'+G+'"/>'
       + '<path d="M23 126 Q26 88 40 74 L50 80 L60 74 Q74 88 77 126 Z" fill="'+P+'"/>'
       + '<path d="M42 77 Q50 84 58 77" fill="none" stroke="'+G+'" stroke-width="2"/>' + chest;
   } else { // Jack
-    fig = '<path d="M34 42 Q34 26 52 25 Q68 26 66 38 L61 43 Q50 36 38 45 Z" fill="'+P+'"/>'
-      + '<path d="M63 30 Q74 17 79 21 Q74 30 65 35 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.2"/>'
-      + '<circle cx="50" cy="57" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.5"/>'
+    // head first, so the cap sits over the dome instead of the face cutting across it
+    fig = '<circle cx="50" cy="57" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.5"/>'
+      + '<path d="M34 47 Q34 31 52 30 Q68 31 66 43 L61 48 Q50 41 38 50 Z" fill="'+P+'"/>'
+      + '<path d="M63 35 Q74 22 79 26 Q74 35 65 40 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.2"/>'
       + '<circle cx="45.5" cy="55" r="1.4" fill="'+P+'"/><circle cx="55" cy="55" r="1.4" fill="'+P+'"/>'
       + '<path d="M46 63 Q50 66 54 63" fill="none" stroke="'+P+'" stroke-width="1.3" stroke-linecap="round"/>'
       + '<path d="M24 126 Q26 88 40 70 L50 76 L60 70 Q74 88 76 126 Z" fill="'+P+'"/>'
@@ -977,9 +978,6 @@ function updateCounters(){
   if(cl) cl.textContent = active.deck.length;
   if(rl) rl.textContent = totalRepsLeft()+" "+t("repsWord");
   if(pr) pr.style.width = ((active.drawn/active.total)*100)+"%";
-  const tag = active.drawn===0 ? t("tapToDraw") : t("nextCard");
-  const tags = document.querySelectorAll(".cardback .tag");
-  for(let i=0;i<tags.length;i++) tags[i].textContent = tag;
   if(bz) bz.innerHTML = bottomZoneHTML();
   renderEndZone();
 }
@@ -991,7 +989,7 @@ function paintFace(showB){
   el.style.transform = showB ? "rotateY(180deg)" : "";
   if(!current){ // undone all the way back to the top of the deck
     el.className = "cardface cardback";
-    el.innerHTML = '<div class="lattice"></div><div class="tag">'+(active.drawn===0?t("tapToDraw"):t("nextCard"))+'</div>';
+    el.innerHTML = '<div class="lattice"></div><div class="tag">'+t("tapToDraw")+'</div>';
     return;
   }
   el.className = "cardface cardfront"; // converts the card back into a face on its first use
