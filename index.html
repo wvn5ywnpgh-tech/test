@@ -54,7 +54,8 @@ textarea{font-family:monospace;font-size:11px;color:var(--cream);background:rgba
 .stat .l{font-size:11px;color:var(--muted)}
 .histrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(246,241,227,.08);font-size:13px}
 .linkbtn{color:var(--muted);font-size:13px;text-decoration:underline}
-.flip3d{transition:transform .45s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d;position:relative;width:220px;height:320px}
+.flip3d{transition:transform .45s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  will-change:transform;position:relative;width:220px;height:320px}
 @media (prefers-reduced-motion:reduce){.flip3d{transition:none}}
 .cardface{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .cardback{background:#7E2A22;border:10px solid var(--cream);display:flex;align-items:center;justify-content:center}
@@ -121,6 +122,8 @@ const KEY = "fulldeck:v1";
 const SUITS = ["\u2660","\u2665","\u2666","\u2663"]; // spade heart diamond club
 const RED_SUITS = new Set(["\u2665","\u2666"]);
 const JOKER_STAR = "\u2605";
+// the card turns edge-on about a third into the .45 s flip; with reduced motion there is no flip
+const HALF_FLIP = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? 0 : 150;
 const WORKOUTS = [
   {letter:"A", color:"#C9A227"},
   {letter:"B", color:"#8FBC9F"},
@@ -441,11 +444,15 @@ function draw(){
     drawnCards:(active.drawnCards||[]).concat([next]), current:next});
   rot += 180;
   const showB = ((rot/180)%2)===1; // odd half-turns show faceB, even show faceA
+  // paint before the flip starts: the incoming side is still turned away, so the
+  // new card is never seen early and the old one never lingers into view
+  current = next;
+  paintFace(showB);
   const flip = document.getElementById("flip");
   if(flip) flip.style.transform = "rotateY("+rot+"deg)";
   sndSnap();
   if(next.joker) sndJoker();
-  setTimeout(()=>{ current=next; paintFace(showB); updateCallout(); }, 220);
+  setTimeout(updateCallout, HALF_FLIP);
   setTimeout(()=>{ animating=false; }, 460);
   updateCounters();
   save();
@@ -460,10 +467,12 @@ function undoDraw(){
     drawnCards:active.drawnCards.slice(0,-1), current:prev});
   rot -= 180;
   const showB = ((rot/180)%2)===1;
+  current = prev;
+  paintFace(showB);
   const flip = document.getElementById("flip");
   if(flip) flip.style.transform = "rotateY("+rot+"deg)";
   sndSnap();
-  setTimeout(()=>{ current=prev; paintFace(showB); updateCallout(); }, 220);
+  setTimeout(updateCallout, HALF_FLIP);
   setTimeout(()=>{ animating=false; }, 460);
   updateCounters();
   save();
