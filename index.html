@@ -827,7 +827,7 @@ function courtSVG(v, suit){
   const S = "#EFD9B4";
   const frame = '<rect x="3" y="3" width="94" height="134" rx="6" fill="none" stroke="'+P+'" stroke-width="2"/>'
     + '<rect x="7" y="7" width="86" height="126" rx="3" fill="none" stroke="'+G+'" stroke-width="1" opacity=".7"/>';
-  const chest = '<text x="50" y="115" font-size="23" fill="'+G+'" text-anchor="middle" font-family="sans-serif">'+suit+'</text>';
+  const chest = (y)=>'<text x="50" y="'+y+'" font-size="23" fill="'+G+'" text-anchor="middle" font-family="sans-serif">'+suit+'</text>';
   let fig = '';
   if(v===13){ // King
     fig = '<path d="M32 40 L32 26 L41 33 L50 20 L59 33 L68 26 L68 40 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.5"/>'
@@ -837,7 +837,7 @@ function courtSVG(v, suit){
       + '<circle cx="45" cy="55" r="1.5" fill="'+P+'"/><circle cx="55" cy="55" r="1.5" fill="'+P+'"/>'
       + '<path d="M38 61 Q50 68 62 61 Q64 79 50 84 Q36 79 38 61 Z" fill="'+P+'"/>'
       + '<path d="M22 126 Q24 92 38 82 L50 88 L62 82 Q76 92 78 126 Z" fill="'+P+'"/>'
-      + '<path d="M38 82 L50 88 L62 82" fill="none" stroke="'+G+'" stroke-width="2.4"/>' + chest;
+      + '<path d="M38 82 L50 88 L62 82" fill="none" stroke="'+G+'" stroke-width="2.4"/>' + chest(115);
   } else if(v===12){ // Queen
     fig = '<circle cx="50" cy="58" r="16" fill="'+P+'"/>'
       + '<circle cx="50" cy="59" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.2"/>'
@@ -847,16 +847,16 @@ function courtSVG(v, suit){
       + '<path d="M46 65 Q50 68 54 65" fill="none" stroke="'+P+'" stroke-width="1.3" stroke-linecap="round"/>'
       + '<circle cx="36" cy="62" r="1.8" fill="'+G+'"/><circle cx="64" cy="62" r="1.8" fill="'+G+'"/>'
       + '<path d="M23 126 Q26 88 40 74 L50 80 L60 74 Q74 88 77 126 Z" fill="'+P+'"/>'
-      + '<path d="M42 77 Q50 84 58 77" fill="none" stroke="'+G+'" stroke-width="2"/>' + chest;
+      + '<path d="M42 77 Q50 84 58 77" fill="none" stroke="'+G+'" stroke-width="2"/>' + chest(115);
   } else { // Jack
     // head first, so the cap sits over the dome instead of the face cutting across it
     fig = '<circle cx="50" cy="57" r="12" fill="'+S+'" stroke="'+P+'" stroke-width="1.5"/>'
-      + '<path d="M38.7 52.9 Q28 49 30 41 Q35 34 46 34 Q60 33 69 39 Q73 47 61.3 52.9 A 12 12 0 0 0 38.7 52.9 Z" fill="'+P+'"/>'
+      + '<path d="M34 47 Q34 31 52 30 Q68 31 66 43 L59.3 49.4 A 12 12 0 0 0 39.6 51 Z" fill="'+P+'"/>'
       + '<path d="M63 35 Q74 22 79 26 Q74 35 65 40 Z" fill="'+G+'" stroke="'+P+'" stroke-width="1.2"/>'
       + '<circle cx="45.5" cy="55" r="1.4" fill="'+P+'"/><circle cx="55" cy="55" r="1.4" fill="'+P+'"/>'
       + '<path d="M46 63 Q50 66 54 63" fill="none" stroke="'+P+'" stroke-width="1.3" stroke-linecap="round"/>'
       + '<path d="M24 126 Q26 88 40 70 L50 76 L60 70 Q74 88 76 126 Z" fill="'+P+'"/>'
-      + '<path d="M38 74 L69 88 L67 96 L33 82 Z" fill="'+G+'" opacity=".95"/>' + chest;
+      + '<path d="M37.1 74.1 L73 103 L74.6 112.4 L33.9 79.9 Z" fill="'+G+'" opacity=".95"/>' + chest(120);
   }
   // the figure is drawn small in the viewBox, so scale it up to fill the frame
   return '<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">'+frame
